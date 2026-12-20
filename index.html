@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="বন্ধু সঞ্চয়">
+  <meta name="description" content="বন্ধু সঞ্চয় সমিতি - জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম। জোরারগঞ্জ আদর্শ স্কুল ২০০২ ব্যাচ দ্বারা পরিচালিত">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon-64.png" sizes="64x64">
+  <link rel="icon" type="image/png" href="icon-192.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="icon-512.png" sizes="512x512">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="icon-192.png" sizes="192x192">
+  <title>বন্ধু সঞ্চয় সমিতি</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="kalpurush.ttf" as="font" type="font/ttf" crossorigin>
+</head>
+<body>
+  <div id="app">
+    <!-- Splash -->
+    <div id="splash" class="splash">
+      <div class="splash-logo">
+        <img src="logo.png" alt="বন্ধু সঞ্চয় সমিতি" width="140" height="140" style="border-radius:50%;object-fit:cover;box-shadow:0 4px 24px rgba(0,0,0,0.35)">
+      </div>
+      <h1>বন্ধু সঞ্চয় সমিতি</h1>
+      <p class="splash-sub">জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম</p>
+      <div class="loader"></div>
+    </div>
+
+
+    <!-- Security Lock Screen -->
+    <div id="lockScreen" class="lock-screen hidden">
+      <div class="lock-card">
+        <img src="logo.png" alt="লোগো" class="lock-logo" width="88" height="88">
+        <h2>বন্ধু সঞ্চয় সমিতি</h2>
+        <p id="lockSubtitle" class="lock-sub">সিকিউরিটি কোড দিয়ে প্রবেশ করুন</p>
+        <div class="form-group" style="text-align:left;width:100%">
+          <label id="lockLabel">সিকিউরিটি কোড</label>
+          <input type="password" id="lockPinInput" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="off">
+        </div>
+        <div id="lockConfirmGroup" class="form-group" style="text-align:left;width:100%;display:none">
+          <label>কোড নিশ্চিত করুন</label>
+          <input type="password" id="lockPinConfirm" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="off">
+        </div>
+        <p id="lockError" class="lock-error" style="display:none"></p>
+        <button class="btn primary" id="lockSubmitBtn" style="width:100%;margin-top:8px">প্রবেশ করুন</button>
+        <p class="note" id="lockHint" style="margin-top:14px;font-size:0.78rem;text-align:center">কোড ভুলে গেলে সেটিংস থেকে পরিবর্তন করা যাবে না — নিরাপদ জায়গায় মনে রাখুন।</p>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header id="header" class="header hidden">
+      <div class="header-left">
+        <button id="backBtn" class="icon-btn back-btn" aria-label="পিছনে" style="display:none">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="menuBtn" class="icon-btn" aria-label="মেনু">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <img src="logo.png" alt="লোগো" class="header-logo" width="36" height="36" style="border-radius:50%;object-fit:cover">
+        <div class="header-title">
+          <h1 id="pageTitle">ড্যাশবোর্ড</h1>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="themeBtn" class="icon-btn" aria-label="থিম" title="ডার্ক/লাইট মোড">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button id="logoutBtn" class="icon-btn" aria-label="লগআউট" title="লগআউট">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="org-logo">
+          <img src="logo.png" alt="লোগো" width="48" height="48" style="border-radius:50%;object-fit:cover;display:block">
+        </div>
+        <div class="org-info">
+          <strong>বন্ধু সঞ্চয় সমিতি</strong>
+          <small>জোরারগঞ্জ আদর্শ স্কুল ২০০২</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" data-page="dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>ড্যাশবোর্ড</span>
+        </a>
+        <a href="#members" class="nav-item" data-page="members">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>সদস্য তালিকা</span>
+        </a>
+        <a href="#transactions" class="nav-item" data-page="transactions">
+          <img src="savings-icon-64.png" alt="" width="22" height="22" class="nav-icon-img">
+          <span>সঞ্চয় যোগ করুন</span>
+        </a>
+        <a href="#bank" class="nav-item" data-page="bank">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>ব্যাংক হিসাব</span>
+        </a>
+        <a href="#fdr" class="nav-item" data-page="fdr">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+          <span>FDR ব্যবস্থাপনা</span>
+        </a>
+        <a href="#reports" class="nav-item" data-page="reports">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>রিপোর্ট</span>
+        </a>
+        <a href="#mini" class="nav-item" data-page="mini">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <span>মিনি স্টেটমেন্ট</span>
+        </a>
+        <a href="#backup" class="nav-item" data-page="backup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/><path d="M3 7h4M17 7h4" opacity=".35"/></svg>
+          <span>Backup / Restore</span>
+        </a>
+        <a href="#settings" class="nav-item" data-page="settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <span>সেটিংস</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <p>জোরারগঞ্জ, মিরসরাই<br>চট্টগ্রাম</p>
+      </div>
+    </aside>
+    <div id="overlay" class="overlay"></div>
+
+    <!-- Main Content -->
+    <main id="main" class="main hidden">
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="page active">
+        <div class="dash-logo-wrap">
+          <img src="logo.png" alt="বন্ধু সঞ্চয় সমিতি" class="dash-logo-round">
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card primary">
+            <span class="stat-label">মোট সঞ্চয়</span>
+            <div class="stat-body">
+              <div class="stat-icon">💰</div>
+              <span class="stat-value" id="totalSavings">০ ৳</span>
+            </div>
+          </div>
+          <div class="stat-card success">
+            <span class="stat-label">মোট সদস্য</span>
+            <div class="stat-body">
+              <div class="stat-icon">👥</div>
+              <span class="stat-value" id="totalMembers">০</span>
+            </div>
+          </div>
+          <div class="stat-card warning">
+            <span class="stat-label">ব্যাংক ব্যালেন্স</span>
+            <div class="stat-body">
+              <div class="stat-icon">🏦</div>
+              <span class="stat-value" id="totalBankBalance">০ ৳</span>
+            </div>
+          </div>
+          <div class="stat-card info">
+            <span class="stat-label">এই মাসে সঞ্চয়</span>
+            <div class="stat-body">
+              <div class="stat-icon">📊</div>
+              <span class="stat-value" id="todayTx">০</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>এই মাসে সঞ্চয়</h2>
+            <a href="#transactions" class="link-btn">সব দেখুন</a>
+          </div>
+          <div id="recentTxList" class="tx-list">
+            <div class="empty-state">এই মাসে কোনো লেনদেন নেই</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>ব্যাংক হিসাব সারাংশ</h2>
+            <a href="#bank" class="link-btn">বিস্তারিত</a>
+          </div>
+          <div id="bankSummaryList" class="tx-list">
+            <div class="empty-state">কোনো ব্যাংক হিসাব নেই</div>
+          </div>
+        </div>
+
+        <div class="card" id="dashFdrAlertCard" style="display:none;border-left:4px solid var(--warning)">
+          <div class="card-header">
+            <h2 style="color:var(--warning)">⚠️ FDR মেচিউরিটি অ্যালার্ট</h2>
+            <a href="#fdr" class="link-btn">সব দেখুন</a>
+          </div>
+          <div id="dashFdrAlertList" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- Members -->
+      <section id="page-members" class="page">
+        <div class="page-actions">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="memberSearch" placeholder="নাম / Member ID / মোবাইল খুঁজুন...">
+          </div>
+          <select id="memberStatusFilter" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);background:var(--bg-card);color:var(--text)">
+            <option value="all">সব স্ট্যাটাস</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <button class="btn btn-yellow" id="duesBtn">বকেয়া রিপোর্ট</button>
+          <button class="btn primary" id="addMemberBtn">+ নতুন সদস্য</button>
+        </div>
+        <div id="membersList" class="members-grid">
+          <div class="empty-state">কোনো সদস্য নেই। নতুন সদস্য যোগ করুন।</div>
+        </div>
+      </section>
+
+
+      <!-- Member Transactions -->
+      <section id="page-transactions" class="page">
+        <div class="page-actions">
+          <div class="filter-group" style="flex:1;min-width:200px">
+            <select id="txFilterType">
+              <option value="all">সব ধরনের</option>
+              <option value="deposit">মাসিক জমা</option>
+              <option value="onetime">এককালীন জমা</option>
+              <option value="withdraw">উত্তোলন</option>
+            </select>
+            <div class="search-box" style="flex:1;min-width:140px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="txSearch" placeholder="সদস্য / রসিদ খুঁজুন...">
+            </div>
+          </div>
+          <button class="btn btn-orange" id="addOnetimeTxBtn">+ এককালীন জমা</button>
+          <button class="btn primary" id="addTxBtn">+ সঞ্চয় যোগ করুন</button>
+        </div>
+        <div id="txList" class="tx-list full">
+          <div class="empty-state">কোনো লেনদেন নেই</div>
+        </div>
+      </section>
+
+      <!-- Bank Accounts Module -->
+      <section id="page-bank" class="page">
+        <div class="page-actions">
+          <button class="btn btn-darkblue" id="addBankTxBtn">+ ব্যাংক লেনদেন</button>
+          <button class="btn primary" id="addBankAccountBtn">+ নতুন হিসাব</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="mini-stat">
+            <span>মোট ব্যাংক ব্যালেন্স</span>
+            <strong id="bankTotalBalance">০ ৳</strong>
+          </div>
+          <div class="mini-stat">
+            <span>হিসাব সংখ্যা</span>
+            <strong id="bankAccountCount">০</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>ব্যাংক হিসাবসমূহ</h2></div>
+          <div id="bankAccountsList" class="members-grid">
+            <div class="empty-state">কোনো ব্যাংক হিসাব নেই। নতুন হিসাব যোগ করুন।</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="bank-tx-title">ব্যাংক লেনদেন</h2>
+          <div class="bank-tx-filters">
+            <select id="bankTxFilterAccount">
+              <option value="all">সব হিসাব</option>
+            </select>
+            <select id="bankTxFilterType">
+              <option value="all">সব ধরন</option>
+              <option value="deposit">জমা</option>
+              <option value="withdrawal">উত্তোলন</option>
+              <option value="transfer">ট্রান্সফার</option>
+            </select>
+          </div>
+          <div id="bankTxList" class="tx-list full">
+            <div class="empty-state">কোনো ব্যাংক লেনদেন নেই</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- FDR Management -->
+      <section id="page-fdr" class="page">
+        <div class="page-actions">
+          <div class="filter-group">
+            <select id="fdrFilterStatus">
+              <option value="all">সব স্ট্যাটাস</option>
+              <option value="active">সক্রিয়</option>
+              <option value="matured">মেয়াদোত্তীর্ণ</option>
+              <option value="renewed">নবায়নকৃত</option>
+              <option value="closed">বন্ধ</option>
+            </select>
+          </div>
+          <button class="btn primary" id="addFdrBtn">+ নতুন FDR</button>
+        </div>
+
+        <div id="fdrMaturityAlert" class="card" style="display:none;border-left:4px solid var(--warning);margin-bottom:16px">
+          <div class="card-header"><h2 style="color:var(--warning)">⚠️ মেচিউরিটি অ্যালার্ট</h2></div>
+          <div id="fdrAlertList" class="tx-list"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="mini-stat">
+            <span>মোট Principal</span>
+            <strong id="fdrTotalPrincipal">০ ৳</strong>
+          </div>
+          <div class="mini-stat">
+            <span>সক্রিয় FDR</span>
+            <strong id="fdrActiveCount">০</strong>
+          </div>
+          <div class="mini-stat">
+            <span>আনুমানিক সুদ</span>
+            <strong id="fdrEstInterest">০ ৳</strong>
+          </div>
+        </div>
+
+        <div id="fdrList" class="members-grid">
+          <div class="empty-state">কোনো FDR নেই। নতুন FDR যোগ করুন।</div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="page-reports" class="page">
+        <div class="card">
+          <div class="card-header"><h2>রিপোর্ট</h2></div>
+          <div class="report-filters" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="reportType" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);background:var(--bg-card);color:var(--text);flex:1">
+                <option value="monthly">মাসিক</option>
+                <option value="yearly">বাৎসরিক</option>
+                <option value="custom">কাস্টম (তারিখ রেঞ্জ)</option>
+              </select>
+            </div>
+            <div id="reportMonthlyFields" style="display:flex;gap:8px;flex-wrap:wrap">
+              <input type="month" id="reportMonth" class="report-month-input">
+            </div>
+            <div id="reportYearlyFields" style="display:none;gap:8px;flex-wrap:wrap">
+              <input type="number" id="reportYear" min="2020" max="2099" placeholder="বছর যেমন: 2025" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);background:var(--bg-card);color:var(--text)">
+            </div>
+            <div id="reportCustomFields" style="display:none;gap:8px;flex-wrap:wrap">
+              <input type="date" id="reportFrom" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);background:var(--bg-card);color:var(--text)" title="শুরু">
+              <input type="date" id="reportTo" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);background:var(--bg-card);color:var(--text)" title="শেষ">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn secondary" id="generateReportBtn" style="flex:1">রিপোর্ট তৈরি</button>
+              <button class="btn primary" id="reportPdfBtn" style="flex:1;display:none">সারাংশ PDF</button>
+              <button class="btn btn-darkblue" id="reportTxPdfBtn" style="flex:1;display:none">লেনদেন বিবরণী PDF</button>
+            </div>
+          </div>
+          <div id="reportContent" class="report-content">
+            <div class="empty-state">রিপোর্ট টাইপ নির্বাচন করে তৈরি করুন</div>
+          </div>
+        </div>
+
+        <!-- বকেয়া রিপোর্ট (রিপোর্ট ট্যাবের অংশ) -->
+        <div id="duesReportSection" style="margin-top:20px">
+          <div class="card" style="margin-bottom:12px;border-left:4px solid #eab308">
+            <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <h2 style="margin:0">বকেয়া রিপোর্ট</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn primary" id="refreshDuesBtn">বকেয়া হিসাব আপডেট</button>
+                <button class="btn secondary" id="duesPdfBtn">PDF রিপোর্ট</button>
+              </div>
+            </div>
+            <p class="note" style="margin:8px 0 0">
+              <strong>মাসিক বকেয়া:</strong> সর্বশেষ পরিশোধিত কিস্তির পরের মাস থেকে চলতি মাসের পূর্ববর্তী মাস পর্যন্ত।<br>
+              <strong>এককালীন বকেয়া:</strong> ২০২৪ সাল থেকে চলতি বছর সহ যে বছরগুলোর এককালীন জমা নেই।
+            </p>
+          </div>
+          <div class="stats-grid" style="margin-bottom:12px">
+            <div class="stat-card warning">
+              <div class="stat-info">
+                <span class="stat-label">মোট বকেয়াদার</span>
+                <span class="stat-value" id="duesCount">০</span>
+              </div>
+            </div>
+            <div class="stat-card danger">
+              <div class="stat-info">
+                <span class="stat-label">মোট বকেয়া টাকা</span>
+                <span class="stat-value" id="duesTotal">০ ৳</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div id="duesTableWrap" style="overflow-x:auto">
+              <div class="empty-state">বকেয়া হিসাব লোড হচ্ছে...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Mini Statement -->
+      <section id="page-mini" class="page">
+        <div class="card">
+          <div class="card-header"><h2>মিনি স্টেটমেন্ট</h2></div>
+          <p class="note" style="margin-bottom:12px">
+            প্রতি সদস্যের <strong>স্থিতি</strong> (আগের বছর শেষে মোট সঞ্চয়), এককালীন জমা ও মাসভিত্তিক সঞ্চয়।
+            Image A4 Landscape আকারে গ্যালারিতে সেভ করা যাবে।
+          </p>
+          <div class="page-actions" style="margin-bottom:12px">
+            <input type="number" id="miniYear" min="2020" max="2099" placeholder="বছর যেমন: 2026"
+              style="flex:1;min-width:140px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);background:var(--bg-card);color:var(--text);font-size:1rem">
+            <button class="btn primary" id="generateMiniBtn">স্টেটমেন্ট তৈরি</button>
+            <button class="btn btn-orange" id="miniStmtImgBtn" style="display:none">Image ডাউনলোড (A4)</button>
+          </div>
+          <div id="miniStmtContent" class="report-content">
+            <div class="empty-state">বছর নির্বাচন করে স্টেটমেন্ট তৈরি করুন</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Backup / Restore Admin -->
+      <section id="page-backup" class="page">
+        <div class="card" id="gdriveCard">
+          <div class="card-header" style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:1.4rem">🗂️</span>
+            <div>
+              <h2 style="margin:0">Google Drive Backup</h2>
+              <small style="color:var(--text-secondary)">ডেটা সংরক্ষণ করলে Drive-এর backup ফাইল অটো আপডেট হয়</small>
+            </div>
+          </div>
+          <p class="note" style="margin:10px 0 12px">আপনার নিজের Google Drive-এ <strong>bondhu-sanchoy-backup.json</strong> নামে একটি ফাইল তৈরি হবে। অ্যাপ শুধু এই ফাইলটিই দেখতে পারে — Drive-এর অন্য কিছু নয়। ফোন হারালে বা ডেটা মুছে গেলে এখান থেকে Restore করা যাবে।</p>
+          <div id="gdStatus" class="note" style="margin:0 0 12px;font-size:0.85rem">Google Drive সংযুক্ত নয়।</div>
+          <div class="form-group" style="margin-bottom:10px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+              <input type="checkbox" id="gdAutoToggle"> সংরক্ষণ করলে Drive-এ অটো আপডেট
+            </label>
+          </div>
+          <div class="export-actions" style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="btn primary" id="gdConnectBtn">🔗 Google Drive সংযুক্ত করুন</button>
+            <button type="button" class="btn primary" id="gdBackupBtn" style="display:none">⬆️ Drive-এ Backup</button>
+            <button type="button" class="btn secondary" id="gdRestoreBtn" style="display:none">⬇️ Drive থেকে Restore</button>
+            <button type="button" class="btn secondary" id="gdDisconnectBtn" style="display:none">সংযোগ বিচ্ছিন্ন</button>
+          </div>
+          <details id="gdSetup" style="margin-top:14px">
+            <summary style="cursor:pointer;font-weight:600">⚙️ প্রথমবার সেটআপ (Google Client ID)</summary>
+            <ol class="note" style="margin:10px 0 10px 18px;padding:0;line-height:1.7;font-size:0.85rem">
+              <li>console.cloud.google.com-এ নতুন প্রজেক্ট খুলুন।</li>
+              <li>APIs &amp; Services → Library থেকে <strong>Google Drive API</strong> চালু (Enable) করুন।</li>
+              <li>OAuth consent screen: External, অ্যাপের নাম দিন। শেষে <strong>Publish app (In production)</strong> করুন — এতে সব সদস্য ব্যবহার করতে পারবে।</li>
+              <li>Credentials → Create credentials → OAuth client ID → <strong>Web application</strong>।</li>
+              <li>"Authorized JavaScript origins"-এ এই অ্যাপের ঠিকানা দিন (শুধু ডোমেইন, যেমন <code>https://username.github.io</code>) — শেষে / বা পাথ নয়।</li>
+              <li>তৈরি হওয়া Client ID কপি করে নিচে বসান।</li>
+            </ol>
+            <div class="form-group">
+              <label for="gdClientId">Google OAuth Client ID</label>
+              <input type="text" id="gdClientId" placeholder="123456-abcdef.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+            <button type="button" class="btn secondary" id="gdSaveClientBtn">Client ID সংরক্ষণ</button>
+          </details>
+        </div>
+
+        <div class="card" id="cloudSyncCard">
+          <div class="card-header" style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:1.4rem">☁️</span>
+            <h2 style="margin:0">ক্লাউড সিঙ্ক (Firebase)</h2>
+          </div>
+          <p class="note" style="margin:10px 0 12px">এক ডিভাইসে সেভ করলে অন্য ডিভাইসে অটো আপডেট হবে। ইন্টারনেট প্রয়োজন।</p>
+          <div class="form-group" style="margin-bottom:10px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+              <input type="checkbox" id="cloudSyncToggle"> ক্লাউড সিঙ্ক চালু করুন
+            </label>
+          </div>
+          <div id="cloudSyncStatus" class="note" style="margin:0 0 12px;font-size:0.85rem">সিঙ্ক বন্ধ আছে</div>
+          <div class="export-actions" style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="btn primary" id="cloudPushBtn">⬆️ ক্লাউডে আপলোড</button>
+            <button type="button" class="btn secondary" id="cloudPullBtn">⬇️ ক্লাউড থেকে নিন</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center;gap:10px">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0d9488,#0f766e);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <div>
+              <h2 style="margin:0">Backup / Restore</h2>
+              <small style="color:var(--text-secondary)">Admin · ডেটা সংরক্ষণ ও পুনরুদ্ধার</small>
+            </div>
+          </div>
+          <p class="note" style="margin:12px 0">সম্পূর্ণ ডেটাবেস ব্যাকআপ নিন এবং প্রয়োজনে restore করুন। Restore করলে বর্তমান ডেটা প্রতিস্থাপিত হবে — আগে backup নিন।</p>
+          <div class="export-actions" style="margin-bottom:12px">
+            <button class="btn primary" id="exportJsonBtn">JSON Backup</button>
+            <button class="btn secondary" id="exportCsvBtn">CSV Export</button>
+          </div>
+          <div class="form-group">
+            <label>Restore (JSON backup ফাইল নির্বাচন করুন)</label>
+            <input type="file" id="restoreFileInput" accept=".json,application/json">
+          </div>
+          <div id="restorePreview" class="report-content" style="display:none;margin:12px 0;padding:12px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border)"></div>
+          <div class="export-actions">
+            <button class="btn primary" id="restoreBtn" style="display:none">Restore নিশ্চিত করুন</button>
+            <button class="btn danger" id="clearDataBtn">সব ডেটা মুছুন</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="page-settings" class="page">
+        <div class="card">
+          <div class="card-header"><h2>সমিতির তথ্য</h2></div>
+          <form id="orgForm" class="form">
+            <div class="form-group">
+              <label>সমিতির নাম</label>
+              <input type="text" id="orgName" value="বন্ধু সঞ্চয় সমিতি">
+            </div>
+            <div class="form-group">
+              <label>ঠিকানা</label>
+              <input type="text" id="orgAddress" value="জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম">
+            </div>
+            <div class="form-group">
+              <label>পরিচালনা</label>
+              <input type="text" id="orgManaged" value="জোরারগঞ্জ আদর্শ স্কুল ২০০২ ব্যাচ">
+            </div>
+            <button type="submit" class="btn primary">সংরক্ষণ করুন</button>
+          </form>
+        </div>
+
+
+        <div class="card">
+          <div class="card-header"><h2>অনুমোদিত স্বাক্ষর</h2></div>
+          <p class="note" style="margin-bottom:12px">আপলোড করা স্বাক্ষর সব রিপোর্ট ও রসিদে স্বয়ংক্রিয়ভাবে বসবে। স্বচ্ছ PNG ব্যাকগ্রাউন্ড ভালো কাজ করে।</p>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+            <div id="sigPreviewWrap" style="width:180px;height:70px;border:1px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--bg);overflow:hidden">
+              <img id="sigPreview" src="signature.png" alt="স্বাক্ষর" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.style.display='none'">
+            </div>
+            <div style="flex:1;min-width:160px">
+              <input type="file" id="sigUploadInput" accept="image/png,image/jpeg,image/webp" style="margin-bottom:8px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn secondary" id="sigResetBtn">ডিফল্ট স্বাক্ষর</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>সিকিউরিটি কোড</h2></div>
+          <p class="note" style="margin-bottom:12px">অ্যাপ খুলতে সিকিউরিটি কোড প্রয়োজন। লগআউট করলে আবার কোড চাইবে।</p>
+          <form id="pinChangeForm" class="form">
+            <div class="form-group">
+              <label>বর্তমান কোড</label>
+              <input type="password" id="pinCurrent" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label>নতুন কোড (৪–৮ অঙ্ক)</label>
+              <input type="password" id="pinNew" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label>নতুন কোড নিশ্চিত করুন</label>
+              <input type="password" id="pinNewConfirm" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="off">
+            </div>
+            <button type="submit" class="btn primary">কোড পরিবর্তন</button>
+          </form>
+          <div style="margin-top:14px">
+            <button type="button" class="btn danger" id="logoutBtnSettings" style="width:100%">লগআউট / অ্যাপ লক</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>অ্যাপ তথ্য</h2></div>
+          <div class="info-list">
+            <div class="info-item"><span>সংস্করণ</span><strong>2.0.0</strong></div>
+            <div class="info-item"><span>ডেটা স্টোরেজ</span><strong>লোকাল (আপনার ডিভাইস)</strong></div>
+            <div class="info-item"><span>অফলাইন সাপোর্ট</span><strong>হ্যাঁ (PWA)</strong></div>
+          </div>
+          <p class="note">এই অ্যাপ সম্পূর্ণ অফলাইনে কাজ করে। আপনার সব ডেটা আপনার ডিভাইসে সংরক্ষিত থাকে। নিয়মিত JSON/CSV এক্সপোর্ট করে ব্যাকআপ রাখুন।</p>
+        </div>
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center;gap:10px">
+            <img src="icon-192.png" alt="" width="40" height="40" style="border-radius:10px;object-fit:cover">
+            <h2 style="margin:0">অ্যাপ ইনস্টল</h2>
+          </div>
+          <p class="note" style="margin:10px 0 12px">মোবাইলের হোম স্ক্রিনে অ্যাপ হিসেবে যোগ করুন — অফলাইনেও চলবে।</p>
+          <button class="btn primary" id="installBtn" style="width:100%;margin-bottom:10px">📲 অ্যাপ ইনস্টল করুন</button>
+          <div id="installStatus" class="note" style="margin:0;font-size:0.82rem"></div>
+          <div id="installHelp" style="margin-top:10px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);font-size:0.85rem;line-height:1.55;color:var(--text-secondary)">
+            <strong style="color:var(--text)">যদি বাটন কাজ না করে:</strong><br>
+            <strong>Android (Chrome):</strong> মেনু ⋮ → <em>Install app</em> / <em>Add to Home screen</em><br>
+            <strong>iPhone (Safari):</strong> Share □↑ → <em>Add to Home Screen</em>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav id="bottomNav" class="bottom-nav hidden">
+      <a href="#dashboard" class="bottom-item active" data-page="dashboard">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>ড্যাশবোর্ড</span>
+      </a>
+      <a href="#members" class="bottom-item" data-page="members">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>সদস্য</span>
+      </a>
+      <a href="#bank" class="bottom-item" data-page="bank">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>ব্যাংক</span>
+      </a>
+      <a href="#fdr" class="bottom-item" data-page="fdr">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        <span>FDR</span>
+      </a>
+      <a href="#more" class="bottom-item" data-page="more">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        <span>আরও</span>
+      </a>
+    </nav>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">শিরোনাম</h3>
+          <button class="icon-btn modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
