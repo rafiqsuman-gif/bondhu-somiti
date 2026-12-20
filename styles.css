@@ -51,6 +51,11 @@ button, input, select, textarea, optgroup {
   font-family: inherit;
 }
 
+html {
+  font-size: 112.5%; /* Kalpurush ছোট দেখায় — rem-ভিত্তিক সব লেখা ১২.৫% বড় */
+  -webkit-text-size-adjust: 100%;
+}
+
 html, body {
   height: 100%;
   font-family: var(--font);

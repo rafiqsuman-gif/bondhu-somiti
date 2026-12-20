@@ -21,7 +21,7 @@
 
   // ===== Kalpurush ফন্ট (অ্যাপ, প্রিন্ট/PDF উইন্ডো ও ক্যানভাস ছবি — সব জায়গায়) =====
   const KP_FONT_URL = new URL('kalpurush.ttf', location.href).href;
-  const KP_FACE_CSS = "@font-face{font-family:'Kalpurush';src:url('" + KP_FONT_URL + "') format('truetype');font-weight:400;font-style:normal;font-display:block}";
+  const KP_FACE_CSS = "html{font-size:18px}body{font-size:1rem;line-height:1.55}th,td{font-size:inherit}@font-face{font-family:'Kalpurush';src:url('" + KP_FONT_URL + "') format('truetype');font-weight:400;font-style:normal;font-display:block}";
   // ফন্ট পুরো লোড হওয়ার পরেই প্রিন্ট/Save as PDF ডায়ালগ খোলে (না হলে ফন্ট ভেঙে যায়)
   const KP_PRINT_SCRIPT = '<script>(function(){var d=false;function go(){if(d)return;d=true;window.print();}var f=document.fonts;if(f&&f.load){f.load("16px Kalpurush").then(function(){return f.ready;}).then(go,go);setTimeout(go,4000);}else{setTimeout(go,700);}})()<\/script>';
   function ensureKalpurush() {
@@ -229,14 +229,14 @@
     const imgH = opts.imgHeight || 52;
     const small = !!opts.small;
     const style = small
-      ? 'text-align:' + align + ';margin-top:18px;font-size:11px'
+      ? 'text-align:' + align + ';margin-top:18px;font-size:14px'
       : 'text-align:' + align + ';margin-top:28px';
     const src = getSignatureSrc();
     return '<div class="auth-sig" style="' + style + '">' +
       '<img src="' + src + '" alt="Signature" style="height:' + imgH + 'px;max-width:' + (small ? '120' : '180') +
       'px;object-fit:contain;display:block;margin:' + (align === 'right' ? '0 0 2px auto' : align === 'center' ? '0 auto 2px' : '0 0 2px 0') +
       '" onerror="this.style.display=\'none\'">' +
-      '<div style="border-top:1px solid #333;padding-top:4px;font-size:' + (small ? '11px' : '0.85rem') +
+      '<div style="border-top:1px solid #333;padding-top:4px;font-size:' + (small ? '14px' : '0.95rem') +
       ';display:inline-block;min-width:' + (small ? '110px' : '150px') + ';text-align:center">' +
       'Authorized Signature<br>অনুমোদিত স্বাক্ষর</div></div>';
   }
@@ -1696,7 +1696,7 @@
     const pad = 20;
     // Estimate height
     const lines = 18 + (instLine ? 1 : 0);
-    const H = 560;
+    const H = 690;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -1717,18 +1717,18 @@
       ctx.clip();
       ctx.drawImage(logo, W / 2 - s / 2, y, s, s);
       ctx.restore();
-      y += s + 10;
+      y += s + 28;
     }
 
     ctx.fillStyle = '#111111';
     ctx.textAlign = 'center';
-    ctx.font = 'bold 16px Kalpurush, sans-serif';
+    ctx.font = 'bold 23px Kalpurush, sans-serif';
     ctx.fillText('বন্ধু সঞ্চয় সমিতি', W / 2, y);
-    y += 18;
-    ctx.font = '11px Kalpurush, sans-serif';
+    y += 24;
+    ctx.font = '16px Kalpurush, sans-serif';
     ctx.fillStyle = '#555';
     ctx.fillText('জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম', W / 2, y);
-    y += 14;
+    y += 18;
 
     // Dashed line
     ctx.strokeStyle = '#333';
@@ -1738,35 +1738,35 @@
     ctx.lineTo(W - pad, y);
     ctx.stroke();
     ctx.setLineDash([]);
-    y += 16;
+    y += 22;
 
     ctx.fillStyle = '#111';
-    ctx.font = 'bold 13px Kalpurush, sans-serif';
+    ctx.font = 'bold 19px Kalpurush, sans-serif';
     const title = tx.type === 'onetime' ? 'এককালীন জমার রসিদ' : (tx.type === 'deposit' ? 'মাসিক জমার রসিদ' : 'উত্তোলনের রসিদ');
     ctx.fillText(title, W / 2, y);
-    y += 10;
+    y += 12;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
     ctx.moveTo(pad, y);
     ctx.lineTo(W - pad, y);
     ctx.stroke();
     ctx.setLineDash([]);
-    y += 22;
+    y += 28;
 
     function row(label, value) {
       ctx.textAlign = 'left';
-      ctx.font = '12px Kalpurush, sans-serif';
+      ctx.font = '17px Kalpurush, sans-serif';
       ctx.fillStyle = '#444';
       ctx.fillText(label, pad, y);
       ctx.textAlign = 'right';
-      ctx.font = 'bold 12px Kalpurush, sans-serif';
+      ctx.font = 'bold 17px Kalpurush, sans-serif';
       ctx.fillStyle = '#111';
       // wrap long values
-      const maxVW = W / 2 - pad;
+      const maxVW = W / 2 - pad + 20;
       let v = String(value || '—');
       while (ctx.measureText(v).width > maxVW && v.length > 3) v = v.slice(0, -1);
       ctx.fillText(v, W - pad, y);
-      y += 20;
+      y += 27;
     }
 
     row('Receipt No', tx.receiptNo || '—');
@@ -1781,7 +1781,7 @@
 
     y += 6;
     ctx.textAlign = 'left';
-    ctx.font = 'italic 11px Kalpurush, sans-serif';
+    ctx.font = 'italic 16px Kalpurush, sans-serif';
     ctx.fillStyle = '#333';
     // Word wrap amount in words
     const wordsText = words || '';
@@ -1792,15 +1792,15 @@
       const test = line ? line + ' ' + parts[i] : parts[i];
       if (ctx.measureText(test).width > maxW && line) {
         ctx.fillText(line, pad, y);
-        y += 14;
+        y += 21;
         line = parts[i];
       } else line = test;
     }
-    if (line) { ctx.fillText(line, pad, y); y += 18; }
+    if (line) { ctx.fillText(line, pad, y); y += 24; }
 
     // Signature
     const sig = await loadImage(getSignatureSrc());
-    y = Math.max(y + 10, H - 100);
+    y = Math.max(y + 10, H - 125);
     if (sig) {
       const sw = 120, sh = 40;
       ctx.drawImage(sig, W - pad - sw, y, sw, sh);
@@ -1811,18 +1811,18 @@
     ctx.moveTo(W - pad - 130, y);
     ctx.lineTo(W - pad, y);
     ctx.stroke();
-    y += 12;
+    y += 16;
     ctx.textAlign = 'center';
-    ctx.font = '10px Kalpurush, sans-serif';
+    ctx.font = '14px Kalpurush, sans-serif';
     ctx.fillStyle = '#111';
     ctx.fillText('Authorized Signature', W - pad - 65, y);
-    y += 12;
+    y += 17;
     ctx.fillText('অনুমোদিত স্বাক্ষর', W - pad - 65, y);
 
     y = H - 24;
     ctx.textAlign = 'center';
     ctx.fillStyle = '#555';
-    ctx.font = '11px Kalpurush, sans-serif';
+    ctx.font = '16px Kalpurush, sans-serif';
     ctx.fillText('ধন্যবাদ', W / 2, y);
 
     return new Promise(function(resolve, reject) {
@@ -2637,11 +2637,11 @@
     if (!w) { toast('পপআপ ব্লক করা হয়েছে'); return; }
     const isSmall = size === 'small';
     const css = KP_FACE_CSS + (isSmall
-      ? 'body{font-family:Kalpurush,sans-serif;width:80mm;margin:0 auto;padding:8px;font-size:12px;color:#111}' +
-        'h1{font-size:14px;margin:0;text-align:center}h2{font-size:12px;margin:6px 0;text-align:center;border-top:1px dashed #333;border-bottom:1px dashed #333;padding:4px 0}' +
+      ? 'body{font-family:Kalpurush,sans-serif;width:80mm;margin:0 auto;padding:8px;font-size:15px;color:#111}' +
+        'h1{font-size:19px;margin:0;text-align:center}h2{font-size:15px;margin:6px 0;text-align:center;border-top:1px dashed #333;border-bottom:1px dashed #333;padding:4px 0}' +
         '.row{display:flex;justify-content:space-between;margin:3px 0;gap:8px}.row span:last-child{font-weight:600;text-align:right}' +
-        '.words{font-size:11px;margin:6px 0;font-style:italic}.sig{margin-top:24px;text-align:right;font-size:11px}' +
-        '.center{text-align:center}.muted{color:#555;font-size:10px}' +
+        '.words{font-size:14px;margin:6px 0;font-style:italic}.sig{margin-top:24px;text-align:right;font-size:14px}' +
+        '.center{text-align:center}.muted{color:#555;font-size:13px}' +
         '@media print{body{width:80mm}.no-print{display:none}}'
       : 'body{font-family:Kalpurush,sans-serif;max-width:700px;margin:0 auto;padding:32px;color:#134e4a}' +
         'h1{font-size:1.4rem;margin:0;text-align:center;color:#0d9488}h2{font-size:1.1rem;text-align:center;margin:12px 0;border-bottom:2px solid #0d9488;padding-bottom:6px}' +
@@ -3990,24 +3990,24 @@
     }
     ctx.fillStyle = '#0d9488';
     ctx.textAlign = 'center';
-    ctx.font = 'bold 26px Kalpurush, sans-serif';
-    ctx.fillText(org.name || 'বন্ধু সঞ্চয় সমিতি', W / 2, y + 18);
-    y += 30;
+    ctx.font = 'bold 38px Kalpurush, sans-serif';
+    ctx.fillText(org.name || 'বন্ধু সঞ্চয় সমিতি', W / 2, y + 22);
+    y += 40;
     ctx.fillStyle = '#64748b';
-    ctx.font = '15px Kalpurush, sans-serif';
-    ctx.fillText((org.address || 'জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম') + ' · ' + (org.managed || 'জোরারগঞ্জ আদর্শ স্কুল ২০০২'), W / 2, y + 12);
-    y += 24;
+    ctx.font = '24px Kalpurush, sans-serif';
+    ctx.fillText((org.address || 'জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম') + ' · ' + (org.managed || 'জোরারগঞ্জ আদর্শ স্কুল ২০০২'), W / 2, y + 14);
+    y += 34;
     ctx.fillStyle = '#134e4a';
-    ctx.font = 'bold 18px Kalpurush, sans-serif';
-    ctx.fillText('মিনি স্টেটমেন্ট — ' + formatYear(year), W / 2, y + 12);
-    y += 26;
+    ctx.font = 'bold 30px Kalpurush, sans-serif';
+    ctx.fillText('মিনি স্টেটমেন্ট — ' + formatYear(year), W / 2, y + 14);
+    y += 40;
 
     // Table geometry
     const marginX = 28;
     const tableW = W - marginX * 2;
     const cols = 16; // # name sthiti onetime 12months total
     // widths proportions
-    const wName = 220;
+    const wName = 300;
     const wNum = Math.floor((tableW - wName - 48) / 14);
     const wSerial = 48;
     const colW = [wSerial, wName];
@@ -4020,12 +4020,21 @@
     const prevY = String(parseInt(yStr, 10) - 1);
     const headers = ['ক্রম', 'সদস্যের নাম', 'স্থিতি', 'এককালীন'].concat(BN_MONTH_SHORT).concat(['মোট']);
     // এক পৃষ্ঠায় ফিট + মাস/টাকা বড় ও স্পষ্ট
-    const availH = H - y - 60;
-    const rowH = Math.min(44, Math.max(24, Math.floor(availH / (rows.length + 1.25))));
-    const headerH = Math.max(rowH + 6, 36);
-    const fontSize = Math.max(14, Math.min(18, rowH - 4));
-    const amountFont = Math.max(fontSize + 6, 22);
-    const headerFont = Math.max(fontSize + 2, 17);
+    const availH = H - y - 120;
+    const rowH = Math.min(54, Math.max(26, Math.floor(availH / (rows.length + 1.25))));
+    const headerH = Math.max(rowH + 8, 44);
+    const fontSize = Math.max(18, Math.min(30, Math.round(rowH * 0.62)));
+    const amountFont = Math.max(20, Math.min(34, Math.round(rowH * 0.7)));
+    const headerFont = Math.max(20, Math.min(30, fontSize + 2));
+    // shrink text until it fits the column
+    function fitFont(text, weight, size, maxW) {
+      let s = size;
+      ctx.font = weight + ' ' + s + 'px Kalpurush, sans-serif';
+      while (s > 12 && ctx.measureText(text).width > maxW) {
+        s -= 1;
+        ctx.font = weight + ' ' + s + 'px Kalpurush, sans-serif';
+      }
+    }
 
     // Header bg
     let x = marginX;
@@ -4055,7 +4064,9 @@
         ctx.textAlign = 'center';
       } else {
         ctx.textAlign = 'center';
+        fitFont(headers[c], 'bold', headerFont, cw - 6);
         ctx.fillText(headers[c], x + cw / 2, y + headerH / 2);
+        ctx.font = 'bold ' + headerFont + 'px Kalpurush, sans-serif';
       }
       x += cw;
     }
@@ -4099,7 +4110,7 @@
           ctx.fillText(vals[c] || '', x + cw / 2, y + rowH / 2);
         } else {
           ctx.textAlign = 'center';
-          ctx.font = 'bold ' + amountFont + 'px Kalpurush, sans-serif';
+          fitFont(String(vals[c] || ''), 'bold', amountFont, cw - 6);
           ctx.fillText(vals[c] || '', x + cw / 2, y + rowH / 2);
         }
         x += cw;
@@ -4109,23 +4120,24 @@
 
     // Footer + legend
     ctx.textAlign = 'left';
-    ctx.font = '11px Kalpurush, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.font = '22px Kalpurush, sans-serif';
     ctx.fillStyle = '#fecaca';
-    ctx.fillRect(marginX, H - 48, 14, 14);
+    ctx.fillRect(marginX, H - 88, 20, 20);
     ctx.strokeStyle = '#f87171';
-    ctx.strokeRect(marginX, H - 48, 14, 14);
+    ctx.strokeRect(marginX, H - 88, 20, 20);
     ctx.fillStyle = '#991b1b';
-    ctx.fillText('লাল সারি: পূর্ববর্তী বছর (' + formatYear(prevY) + ') এর মাসিক/এককালীন বকেয়াধারী।', marginX + 20, H - 37);
+    ctx.fillText('লাল সারি: পূর্ববর্তী বছর (' + formatYear(prevY) + ') এর মাসিক/এককালীন বকেয়াধারী।', marginX + 30, H - 78);
     ctx.fillStyle = '#dbeafe';
-    ctx.fillRect(marginX, H - 30, 14, 14);
+    ctx.fillRect(marginX, H - 58, 20, 20);
     ctx.strokeStyle = '#93c5fd';
-    ctx.strokeRect(marginX, H - 30, 14, 14);
+    ctx.strokeRect(marginX, H - 58, 20, 20);
     ctx.fillStyle = '#1e3a8a';
-    ctx.fillText('নীল কলাম = এককালীন · ✘ = চলতি বছরের এককালীন জমা হয়নি।', marginX + 20, H - 19);
+    ctx.fillText('নীল কলাম = এককালীন · ✘ = চলতি বছরের এককালীন জমা হয়নি।', marginX + 30, H - 48);
     ctx.fillStyle = '#64748b';
     ctx.textAlign = 'center';
-    ctx.font = '10px Kalpurush, sans-serif';
-    ctx.fillText('তারিখ: ' + formatDate(today()) + ' · বন্ধু সঞ্চয় সমিতি · A4 Landscape', W / 2, H - 6);
+    ctx.font = '20px Kalpurush, sans-serif';
+    ctx.fillText('তারিখ: ' + formatDate(today()) + ' · বন্ধু সঞ্চয় সমিতি · A4 Landscape', W / 2, H - 16);
 
     return new Promise(function(resolve) {
       const quality = mime === 'image/jpeg' ? 0.92 : undefined;
