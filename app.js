@@ -19,11 +19,21 @@
     managed: 'জোরারগঞ্জ আদর্শ স্কুল ২০০২ ব্যাচ'
   };
 
-  // ===== Kalpurush ফন্ট (অ্যাপ, প্রিন্ট/PDF উইন্ডো ও ক্যানভাস ছবি — সব জায়গায়) =====
+  // ===== Kalpurush font (app, print/PDF windows and canvas images) =====
   const KP_FONT_URL = new URL('kalpurush.ttf', location.href).href;
-  const KP_FACE_CSS = "html{font-size:18px}body{font-size:1rem;line-height:1.55}th,td{font-size:inherit}@font-face{font-family:'Kalpurush';src:url('" + KP_FONT_URL + "') format('truetype');font-weight:400;font-style:normal;font-display:block}";
-  // ফন্ট পুরো লোড হওয়ার পরেই প্রিন্ট/Save as PDF ডায়ালগ খোলে (না হলে ফন্ট ভেঙে যায়)
-  const KP_PRINT_SCRIPT = '<script>(function(){var d=false;function go(){if(d)return;d=true;window.print();}var f=document.fonts;if(f&&f.load){f.load("16px Kalpurush").then(function(){return f.ready;}).then(go,go);setTimeout(go,4000);}else{setTimeout(go,700);}})()<\/script>';
+  let KP_FONT_DATA = null; // font embedded as data URL so print windows never depend on the network
+  let KP_LOGO_DATA = null;
+  let KP_SIG_DATA = null;
+  function kpFaceCss() {
+    return "html{font-size:20px}body{font-size:1rem;line-height:1.55;-webkit-text-stroke:0.3px}th,td{font-size:inherit}h1,h2{break-after:avoid;page-break-after:avoid}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}" +
+      "@page{size:A4;margin:8mm}@media print{body{padding:0!important}}" +
+      "@font-face{font-family:'Kalpurush';src:url('" + (KP_FONT_DATA || KP_FONT_URL) + "') format('truetype');font-weight:400;font-style:normal;font-display:block}";
+  }
+  function kpLogoSrc() { return KP_LOGO_DATA || new URL('logo.png', location.href).href; }
+  // print dialog opens only after font AND images are fully loaded
+  const KP_PRINT_SCRIPT = '<script>(function(){var d=false;function go(){if(d)return;d=true;window.print();}' +
+    'function imgs(){return Promise.all([].map.call(document.images,function(i){return i.complete?1:new Promise(function(r){i.onload=i.onerror=r;});}));}' +
+    'var f=document.fonts;if(f&&f.load){Promise.all([f.load("16px Kalpurush"),f.load("bold 16px Kalpurush")]).then(function(){return f.ready;}).then(imgs).then(go,go);setTimeout(go,6000);}else{setTimeout(go,1200);}})()<\/script>';
   function ensureKalpurush() {
     try {
       if (document.fonts && document.fonts.load) {
@@ -33,6 +43,29 @@
     return Promise.resolve();
   }
   ensureKalpurush();
+  function kpPrepareAssets() {
+    try {
+      fetch(KP_FONT_URL).then(function (r) { return r.blob(); }).then(function (b) {
+        return new Promise(function (res) { const fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(b); });
+      }).then(function (u) { KP_FONT_DATA = u; }).catch(function () {});
+      loadImage('logo.png').then(function (img) {
+        if (!img) return;
+        const S = 300, c = document.createElement('canvas');
+        c.width = S; c.height = S;
+        const x = c.getContext('2d');
+        x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+        x.drawImage(downscaleImage(img, S), 0, 0, S, S);
+        KP_LOGO_DATA = c.toDataURL('image/jpeg', 0.92);
+      });
+      loadImage('signature.png').then(function (img) {
+        if (!img) return;
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        KP_SIG_DATA = c.toDataURL('image/png');
+      });
+    } catch (e) {}
+  }
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
@@ -231,7 +264,8 @@
     const style = small
       ? 'text-align:' + align + ';margin-top:18px;font-size:14px'
       : 'text-align:' + align + ';margin-top:28px';
-    const src = getSignatureSrc();
+    const rawSig = getSignatureSrc();
+    const src = (rawSig === 'signature.png' && KP_SIG_DATA) ? KP_SIG_DATA : rawSig;
     return '<div class="auth-sig" style="' + style + '">' +
       '<img src="' + src + '" alt="Signature" style="height:' + imgH + 'px;max-width:' + (small ? '120' : '180') +
       'px;object-fit:contain;display:block;margin:' + (align === 'right' ? '0 0 2px auto' : align === 'center' ? '0 auto 2px' : '0 0 2px 0') +
@@ -246,7 +280,7 @@
   function printOrgHeaderHtml(size) {
     size = size || 72;
     return '<div style="text-align:center;margin-bottom:8px">' +
-      '<img src="logo.png" width="' + size + '" height="' + size + '" style="border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px" onerror="this.style.display=\'none\'">' +
+      '<img src="' + kpLogoSrc() + '" width="' + size + '" height="' + size + '" style="border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px" onerror="this.style.display=\'none\'">' +
       '<strong style="font-size:1.1rem">' + escapeHtml(org.name || 'বন্ধু সঞ্চয় সমিতি') + '</strong><br>' +
       '<small>' + escapeHtml(org.address || '') + '</small></div>';
   }
@@ -1676,8 +1710,24 @@
       // same-origin relative paths — crossOrigin can taint canvas on some hosts
       img.onload = function() { resolve(img); };
       img.onerror = function() { resolve(null); };
-      img.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'v=1';
+      img.src = src.indexOf('data:') === 0 ? src : src + (src.indexOf('?') >= 0 ? '&' : '?') + 'v=1';
     });
+  }
+
+  // step-wise halving so big logos stay sharp when drawn small (single big downscale looks blurry/aliased)
+  function downscaleImage(img, target) {
+    let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    let src = img;
+    while (w / 2 >= target) {
+      const c = document.createElement('canvas');
+      w = Math.round(w / 2); h = Math.round(h / 2);
+      c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(src, 0, 0, w, h);
+      src = c;
+    }
+    return src;
   }
 
   /** Thermal-style receipt drawn on canvas → PNG Blob */
@@ -1715,7 +1765,7 @@
       ctx.arc(W / 2, y + s / 2, s / 2, 0, Math.PI * 2);
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(logo, W / 2 - s / 2, y, s, s);
+      ctx.drawImage(downscaleImage(logo, s), W / 2 - s / 2, y, s, s);
       ctx.restore();
       y += s + 28;
     }
@@ -2251,13 +2301,13 @@
     const w = window.open('', '_blank', 'width=800,height=900');
     if (!w) { toast('পপআপ ব্লক করা হয়েছে'); return; }
     w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Member Statement - ' + (m.memberCode || m.name) +
-      '</title><style>' + KP_FACE_CSS + 'body{font-family:Kalpurush,sans-serif;padding:28px;color:#134e4a;max-width:720px;margin:0 auto}' +
+      '</title><style>' + kpFaceCss() + 'body{font-family:Kalpurush,sans-serif;padding:28px;color:#134e4a;max-width:720px;margin:0 auto}' +
       'h1{font-size:1.3rem;margin:0}.meta{color:#64748b;font-size:0.9rem;margin-bottom:16px}' +
       'table{width:100%;border-collapse:collapse;margin:10px 0;font-size:0.9rem}' +
       'th,td{padding:6px 4px;border-bottom:1px solid #e2e8f0;text-align:left}' +
       'th{background:#f0fdfa}.footer{margin-top:24px;font-size:0.8rem;color:#64748b;text-align:center}' +
       '@media print{.no-print{display:none}}</style></head><body>' +
-      '<div style="text-align:center"><img src="logo.png" width="72" height="72" style="border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"></div>' +
+      '<div style="text-align:center"><img src="' + kpLogoSrc() + '" width="72" height="72" style="border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"></div>' +
       '<h1>' + org.name + '</h1><div class="meta">' + org.address + '<br>' + org.managed + '</div>' +
       '<h2 style="font-size:1.05rem;border-bottom:2px solid #0d9488;padding-bottom:4px">Member Statement / সদস্য স্টেটমেন্ট</h2>' +
       '<table><tr><td>Member ID</td><td style="text-align:right;font-weight:600">' + (m.memberCode || '—') + '</td></tr>' +
@@ -2351,12 +2401,12 @@
     }).join('');
 
     w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>বকেয়া রিপোর্ট</title>' +
-      '<style>' + KP_FACE_CSS + 'body{font-family:Kalpurush,sans-serif;padding:24px;color:#134e4a;max-width:1000px;margin:0 auto}' +
+      '<style>' + kpFaceCss() + 'body{font-family:Kalpurush,sans-serif;padding:24px;color:#134e4a;max-width:1000px;margin:0 auto}' +
       'h1{font-size:1.3rem;margin:0;text-align:center;color:#0d9488}.meta{text-align:center;color:#64748b;font-size:0.9rem;margin:6px 0 16px}' +
       'table{width:100%;border-collapse:collapse;font-size:0.85rem}th,td{padding:7px 5px;border-bottom:1px solid #e2e8f0;text-align:left}' +
       'th{background:#f0fdfa}td.num,th.num{text-align:right}.footer{margin-top:20px;text-align:center;font-size:0.8rem;color:#64748b}' +
       '@media print{.no-print{display:none}}</style></head><body>' +
-      '<div style="text-align:center"><img src="logo.png" width="64" height="64" style="border-radius:50%" onerror="this.style.display=\'none\'"></div>' +
+      '<div style="text-align:center"><img src="' + kpLogoSrc() + '" width="64" height="64" style="border-radius:50%" onerror="this.style.display=\'none\'"></div>' +
       '<h1>' + org.name + '</h1>' +
       '<div class="meta">' + org.address + '<br>' + org.managed + '</div>' +
       '<h2 style="font-size:1.05rem;border-bottom:2px solid #0d9488;padding-bottom:4px">বকেয়া রিপোর্ট</h2>' +
@@ -2636,13 +2686,13 @@
     const w = window.open('', '_blank', 'width=800,height=900');
     if (!w) { toast('পপআপ ব্লক করা হয়েছে'); return; }
     const isSmall = size === 'small';
-    const css = KP_FACE_CSS + (isSmall
+    const css = kpFaceCss() + (isSmall
       ? 'body{font-family:Kalpurush,sans-serif;width:80mm;margin:0 auto;padding:8px;font-size:15px;color:#111}' +
         'h1{font-size:19px;margin:0;text-align:center}h2{font-size:15px;margin:6px 0;text-align:center;border-top:1px dashed #333;border-bottom:1px dashed #333;padding:4px 0}' +
         '.row{display:flex;justify-content:space-between;margin:3px 0;gap:8px}.row span:last-child{font-weight:600;text-align:right}' +
         '.words{font-size:14px;margin:6px 0;font-style:italic}.sig{margin-top:24px;text-align:right;font-size:14px}' +
         '.center{text-align:center}.muted{color:#555;font-size:13px}' +
-        '@media print{body{width:80mm}.no-print{display:none}}'
+        '@page{size:auto;margin:3mm}@media print{body{width:80mm}.no-print{display:none}}'
       : 'body{font-family:Kalpurush,sans-serif;max-width:700px;margin:0 auto;padding:32px;color:#134e4a}' +
         'h1{font-size:1.4rem;margin:0;text-align:center;color:#0d9488}h2{font-size:1.1rem;text-align:center;margin:12px 0;border-bottom:2px solid #0d9488;padding-bottom:6px}' +
         '.meta{text-align:center;color:#64748b;font-size:0.9rem;margin-bottom:16px}' +
@@ -2654,7 +2704,7 @@
 
     let body;
     if (isSmall) {
-      body = '<div class="center"><img src="logo.png" width="64" height="64" style="border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"></div>' +
+      body = '<div class="center"><img src="' + kpLogoSrc() + '" width="64" height="64" style="border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"></div>' +
         '<h1>বন্ধু সঞ্চয় সমিতি</h1>' +
         '<div class="center muted">জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম</div>' +
         '<h2>' + (tx.type === 'onetime' ? 'এককালীন জমার রসিদ' : (tx.type === 'deposit' ? 'মাসিক জমার রসিদ' : 'উত্তোলনের রসিদ')) + '</h2>' +
@@ -2671,7 +2721,7 @@
         authSignatureHtml({ align: 'right', small: true, imgHeight: 40 }) +
         '<div class="center muted" style="margin-top:12px">ধন্যবাদ</div>';
     } else {
-      body = '<div style="text-align:center"><img src="logo.png" width="80" height="80" style="border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"></div>' +
+      body = '<div style="text-align:center"><img src="' + kpLogoSrc() + '" width="80" height="80" style="border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"></div>' +
         '<h1>বন্ধু সঞ্চয় সমিতি</h1>' +
         '<div class="meta">জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম<br>জোরারগঞ্জ আদর্শ স্কুল ২০০২ ব্যাচ দ্বারা পরিচালিত</div>' +
         '<h2>' + (tx.type === 'onetime' ? 'এককালীন জমার রসিদ / One-time Deposit' : (tx.type === 'deposit' ? 'মাসিক জমার রসিদ / Monthly Deposit' : 'উত্তোলনের রসিদ / Withdrawal Receipt')) + '</h2>' +
@@ -3422,7 +3472,7 @@
       }).join('') + '</table>';
     }
     w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>FDR Report - ' + (f.fdrNumber || '') +
-      '</title><style>' + KP_FACE_CSS + 'body{font-family:Kalpurush,sans-serif;padding:32px;color:#134e4a;max-width:700px;margin:0 auto}' +
+      '</title><style>' + kpFaceCss() + 'body{font-family:Kalpurush,sans-serif;padding:32px;color:#134e4a;max-width:700px;margin:0 auto}' +
       'h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin:16px 0 8px;border-bottom:2px solid #0d9488;padding-bottom:4px}' +
       '.meta{color:#64748b;font-size:0.9rem;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin:12px 0}' +
       'td{padding:8px 4px;border-bottom:1px solid #e2e8f0}td:first-child{color:#64748b;width:40%}td:last-child{font-weight:600;text-align:right}' +
@@ -3943,7 +3993,7 @@
     w.document.write(
       '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>Save to Gallery</title>' +
-      '<style>' + KP_FACE_CSS + 'html,body{margin:0;background:#111;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}' +
+      '<style>' + kpFaceCss() + 'html,body{margin:0;background:#111;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}' +
       'p{color:#fff;font-family:Kalpurush,sans-serif;text-align:center;padding:12px;font-size:15px}' +
       'img{max-width:100%;height:auto;-webkit-touch-callout:default}</style></head><body>' +
       '<p>ছবিতে <b>লং প্রেস</b> করুন → <b>Save image / ছবি সংরক্ষণ</b></p>' +
@@ -3966,48 +4016,55 @@
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
+    function fillBold(t, x, yy, lw) {
+      ctx.fillText(t, x, yy);
+      ctx.lineWidth = lw || 1;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.strokeText(t, x, yy);
+    }
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
     const logo = await loadImage('logo.png');
     let y = 20;
     if (logo) {
-      const s = 88; // বড় ও স্পষ্ট লোগো
+      const s = 128; // বড় ও স্পষ্ট লোগো
       ctx.save();
       ctx.beginPath();
       ctx.arc(W / 2, y + s / 2, s / 2, 0, Math.PI * 2);
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(logo, W / 2 - s / 2, y, s, s);
+      ctx.drawImage(downscaleImage(logo, s), W / 2 - s / 2, y, s, s);
       ctx.restore();
       // subtle ring
       ctx.beginPath();
       ctx.arc(W / 2, y + s / 2, s / 2, 0, Math.PI * 2);
       ctx.strokeStyle = '#0d9488';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.stroke();
-      y += s + 10;
+      y += s + 14;
     }
     ctx.fillStyle = '#0d9488';
     ctx.textAlign = 'center';
-    ctx.font = 'bold 38px Kalpurush, sans-serif';
-    ctx.fillText(org.name || 'বন্ধু সঞ্চয় সমিতি', W / 2, y + 22);
-    y += 40;
-    ctx.fillStyle = '#64748b';
-    ctx.font = '24px Kalpurush, sans-serif';
-    ctx.fillText((org.address || 'জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম') + ' · ' + (org.managed || 'জোরারগঞ্জ আদর্শ স্কুল ২০০২'), W / 2, y + 14);
-    y += 34;
+    ctx.font = 'bold 48px Kalpurush, sans-serif';
+    fillBold(org.name || 'বন্ধু সঞ্চয় সমিতি', W / 2, y + 28, 1.4);
+    y += 56;
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 32px Kalpurush, sans-serif';
+    fillBold((org.address || 'জোরারগঞ্জ, মিরসরাই, চট্টগ্রাম') + ' · ' + (org.managed || 'জোরারগঞ্জ আদর্শ স্কুল ২০০২'), W / 2, y + 18, 0.8);
+    y += 46;
     ctx.fillStyle = '#134e4a';
-    ctx.font = 'bold 30px Kalpurush, sans-serif';
-    ctx.fillText('মিনি স্টেটমেন্ট — ' + formatYear(year), W / 2, y + 14);
-    y += 40;
+    ctx.font = 'bold 40px Kalpurush, sans-serif';
+    fillBold('মিনি স্টেটমেন্ট — ' + formatYear(year), W / 2, y + 18, 1.2);
+    y += 54;
 
     // Table geometry
     const marginX = 28;
     const tableW = W - marginX * 2;
     const cols = 16; // # name sthiti onetime 12months total
     // widths proportions
-    const wName = 300;
+    const wName = 350;
     const wNum = Math.floor((tableW - wName - 48) / 14);
     const wSerial = 48;
     const colW = [wSerial, wName];
@@ -4020,12 +4077,13 @@
     const prevY = String(parseInt(yStr, 10) - 1);
     const headers = ['ক্রম', 'সদস্যের নাম', 'স্থিতি', 'এককালীন'].concat(BN_MONTH_SHORT).concat(['মোট']);
     // এক পৃষ্ঠায় ফিট + মাস/টাকা বড় ও স্পষ্ট
-    const availH = H - y - 120;
-    const rowH = Math.min(54, Math.max(26, Math.floor(availH / (rows.length + 1.25))));
-    const headerH = Math.max(rowH + 8, 44);
-    const fontSize = Math.max(18, Math.min(30, Math.round(rowH * 0.62)));
-    const amountFont = Math.max(20, Math.min(34, Math.round(rowH * 0.7)));
-    const headerFont = Math.max(20, Math.min(30, fontSize + 2));
+    const availH = H - y - 140;
+    // always one page: row height shrinks with row count (no lower clamp above what fits)
+    const rowH = Math.min(56, Math.max(15, Math.floor(availH / (rows.length + 1.3))));
+    const headerH = Math.max(rowH + 8, 36);
+    const fontSize = Math.max(14, Math.min(36, Math.round(rowH * 0.72)));
+    const amountFont = Math.max(15, Math.min(42, Math.round(rowH * 0.8)));
+    const headerFont = Math.max(15, Math.min(34, fontSize + 2));
     // shrink text until it fits the column
     function fitFont(text, weight, size, maxW) {
       let s = size;
@@ -4065,7 +4123,7 @@
       } else {
         ctx.textAlign = 'center';
         fitFont(headers[c], 'bold', headerFont, cw - 6);
-        ctx.fillText(headers[c], x + cw / 2, y + headerH / 2);
+        fillBold(headers[c], x + cw / 2, y + headerH / 2, 0.8);
         ctx.font = 'bold ' + headerFont + 'px Kalpurush, sans-serif';
       }
       x += cw;
@@ -4102,16 +4160,17 @@
           ctx.textAlign = 'left';
           ctx.font = 'bold ' + fontSize + 'px Kalpurush, sans-serif';
           let nm = String(vals[c] || '');
+          fitFont(nm, 'bold', fontSize, cw - 14);
           while (ctx.measureText(nm).width > cw - 10 && nm.length > 2) nm = nm.slice(0, -1);
-          ctx.fillText(nm, x + 6, y + rowH / 2);
+          fillBold(nm, x + 6, y + rowH / 2, 1.2);
         } else if (c === 0) {
           ctx.textAlign = 'center';
           ctx.font = 'bold ' + fontSize + 'px Kalpurush, sans-serif';
-          ctx.fillText(vals[c] || '', x + cw / 2, y + rowH / 2);
+          fillBold(vals[c] || '', x + cw / 2, y + rowH / 2, 1.2);
         } else {
           ctx.textAlign = 'center';
-          fitFont(String(vals[c] || ''), 'bold', amountFont, cw - 6);
-          ctx.fillText(vals[c] || '', x + cw / 2, y + rowH / 2);
+          fitFont(String(vals[c] || ''), 'bold', amountFont, cw - 8);
+          fillBold(vals[c] || '', x + cw / 2, y + rowH / 2, 1.3);
         }
         x += cw;
       }
@@ -4121,23 +4180,23 @@
     // Footer + legend
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = '22px Kalpurush, sans-serif';
+    ctx.font = 'bold 26px Kalpurush, sans-serif';
     ctx.fillStyle = '#fecaca';
-    ctx.fillRect(marginX, H - 88, 20, 20);
+    ctx.fillRect(marginX, H - 112, 24, 24);
     ctx.strokeStyle = '#f87171';
-    ctx.strokeRect(marginX, H - 88, 20, 20);
+    ctx.strokeRect(marginX, H - 112, 24, 24);
     ctx.fillStyle = '#991b1b';
-    ctx.fillText('লাল সারি: পূর্ববর্তী বছর (' + formatYear(prevY) + ') এর মাসিক/এককালীন বকেয়াধারী।', marginX + 30, H - 78);
+    ctx.fillText('লাল সারি: পূর্ববর্তী বছর (' + formatYear(prevY) + ') এর মাসিক/এককালীন বকেয়াধারী।', marginX + 36, H - 100);
     ctx.fillStyle = '#dbeafe';
-    ctx.fillRect(marginX, H - 58, 20, 20);
+    ctx.fillRect(marginX, H - 74, 24, 24);
     ctx.strokeStyle = '#93c5fd';
-    ctx.strokeRect(marginX, H - 58, 20, 20);
+    ctx.strokeRect(marginX, H - 74, 24, 24);
     ctx.fillStyle = '#1e3a8a';
-    ctx.fillText('নীল কলাম = এককালীন · ✘ = চলতি বছরের এককালীন জমা হয়নি।', marginX + 30, H - 48);
-    ctx.fillStyle = '#64748b';
+    ctx.fillText('নীল কলাম = এককালীন · ✘ = চলতি বছরের এককালীন জমা হয়নি।', marginX + 36, H - 62);
+    ctx.fillStyle = '#475569';
     ctx.textAlign = 'center';
-    ctx.font = '20px Kalpurush, sans-serif';
-    ctx.fillText('তারিখ: ' + formatDate(today()) + ' · বন্ধু সঞ্চয় সমিতি · A4 Landscape', W / 2, H - 16);
+    ctx.font = 'bold 24px Kalpurush, sans-serif';
+    ctx.fillText('তারিখ: ' + formatDate(today()) + ' · বন্ধু সঞ্চয় সমিতি · A4 Landscape', W / 2, H - 22);
 
     return new Promise(function(resolve) {
       const quality = mime === 'image/jpeg' ? 0.92 : undefined;
@@ -4164,7 +4223,7 @@
 
   function reportLogoHtml(size) {
     size = size || 72;
-    return '<div style="text-align:center;margin-bottom:8px"><img src="logo.png" width="' + size +
+    return '<div style="text-align:center;margin-bottom:8px"><img src="' + kpLogoSrc() + '" width="' + size +
       '" height="' + size + '" style="border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"></div>';
   }
 
@@ -4184,10 +4243,10 @@
     }).join('');
 
     w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Report - ' + stats.periodLabel +
-      '</title><style>' + KP_FACE_CSS + 'body{font-family:Kalpurush,sans-serif;padding:28px;color:#134e4a;max-width:800px;margin:0 auto}' +
-      'h1{font-size:1.35rem;margin:0;color:#0d9488;text-align:center}.meta{text-align:center;color:#64748b;font-size:0.9rem;margin:6px 0 18px}' +
-      'h2{font-size:1.05rem;border-bottom:2px solid #0d9488;padding-bottom:4px;margin:18px 0 8px}' +
-      'table{width:100%;border-collapse:collapse;margin:8px 0;font-size:0.88rem;table-layout:fixed}' +
+      '</title><style>' + kpFaceCss() + 'body{font-family:Kalpurush,sans-serif;padding:28px;color:#134e4a;max-width:800px;margin:0 auto}' +
+      'h1{font-size:1.7rem;margin:0;color:#0d9488;text-align:center}.meta{text-align:center;color:#334155;font-size:1rem;margin:6px 0 18px}' +
+      'h2{font-size:1.3rem;border-bottom:2px solid #0d9488;padding-bottom:4px;margin:18px 0 8px}' +
+      'table{width:100%;border-collapse:collapse;margin:8px 0;font-size:1.02rem;table-layout:fixed}' +
       'th,td{padding:6px 5px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}th{background:#f0fdfa}' +
       '.num{text-align:right;white-space:nowrap;font-weight:600}.footer{margin-top:28px;text-align:center;font-size:0.8rem;color:#64748b}' +
       '@media print{.no-print{display:none}}</style></head><body>' +
@@ -4249,10 +4308,10 @@
     }).join('');
 
     w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>লেনদেন বিবরণী - ' + stats.periodLabel +
-      '</title><style>' + KP_FACE_CSS + 'body{font-family:Kalpurush,sans-serif;padding:28px;color:#134e4a;max-width:900px;margin:0 auto}' +
-      'h1{font-size:1.35rem;margin:0;color:#0d9488;text-align:center}.meta{text-align:center;color:#64748b;font-size:0.9rem;margin:6px 0 18px}' +
-      'h2{font-size:1.05rem;border-bottom:2px solid #0d9488;padding-bottom:4px;margin:18px 0 8px}' +
-      'table{width:100%;border-collapse:collapse;margin:8px 0;font-size:0.88rem}' +
+      '</title><style>' + kpFaceCss() + 'body{font-family:Kalpurush,sans-serif;padding:28px;color:#134e4a;max-width:900px;margin:0 auto}' +
+      'h1{font-size:1.7rem;margin:0;color:#0d9488;text-align:center}.meta{text-align:center;color:#334155;font-size:1rem;margin:6px 0 18px}' +
+      'h2{font-size:1.3rem;border-bottom:2px solid #0d9488;padding-bottom:4px;margin:18px 0 8px}' +
+      'table{width:100%;border-collapse:collapse;margin:8px 0;font-size:1.02rem}' +
       'th,td{padding:7px 5px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#f0fdfa}' +
       'td:last-child{text-align:right;font-weight:600}.footer{margin-top:28px;text-align:center;font-size:0.8rem;color:#64748b}' +
       '@media print{.no-print{display:none}}</style></head><body>' +
@@ -4793,6 +4852,7 @@
     $('#restoreBtn')?.addEventListener('click', confirmRestore);
     initCloudSyncUI();
     initDriveUI();
+    kpPrepareAssets();
 
     $('#orgForm')?.addEventListener('submit', (e) => {
       e.preventDefault();

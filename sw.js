@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bondhu-sanchoy-v44';
+const CACHE_NAME = 'bondhu-sanchoy-v45';
 const ASSETS = [
   './',
   './index.html',

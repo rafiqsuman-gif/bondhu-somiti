@@ -19,7 +19,7 @@
   --bg-card: #ffffff;
   --text: #134e4a;
   --text-muted: #5eead4;
-  --text-secondary: #64748b;
+  --text-secondary: #475569;
   --border: #99f6e4;
   --shadow: 0 4px 20px rgba(13, 148, 136, 0.12);
   --radius: 16px;
@@ -52,13 +52,14 @@ button, input, select, textarea, optgroup {
 }
 
 html {
-  font-size: 112.5%; /* Kalpurush ছোট দেখায় — rem-ভিত্তিক সব লেখা ১২.৫% বড় */
+  font-size: 125%; /* Kalpurush runs small: scale every rem-based size */
   -webkit-text-size-adjust: 100%;
 }
 
 html, body {
   height: 100%;
   font-family: var(--font);
+  -webkit-text-stroke: 0.3px; /* Kalpurush is thin: slightly heavier strokes */
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -143,8 +144,9 @@ html, body {
   align-self: center;
 }
 .header-title h1 {
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .icon-btn {
   background: none;
@@ -195,7 +197,7 @@ html, body {
 }
 .org-info small {
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 .sidebar-nav {
   flex: 1;
@@ -227,7 +229,7 @@ html, body {
 .sidebar-footer {
   padding: 16px;
   border-top: 1px solid var(--border);
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
   text-align: center;
 }
@@ -270,7 +272,7 @@ html, body {
 /* Stats */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -306,15 +308,20 @@ html, body {
 .stat-card.info::before { background: var(--info); }
 .stat-card .stat-label {
   display: block;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
   color: #0f172a;
   letter-spacing: 0.01em;
   line-height: 1.2;
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin-top: 0;
+  white-space: normal;
+  -webkit-text-stroke: 0.5px;
+}
+.stat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
 }
 [data-theme="dark"] .stat-card .stat-label {
   color: #f1f5f9;
@@ -325,9 +332,9 @@ html, body {
   gap: 10px;
 }
 .stat-icon {
-  font-size: 1.5rem;
-  width: 42px;
-  height: 42px;
+  font-size: 1.25rem;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -336,10 +343,13 @@ html, body {
   border-radius: 12px;
 }
 .stat-value {
-  font-size: 1.2rem;
+  display: block;
+  font-size: clamp(0.9rem, 5.6vw, 1.45rem);
   font-weight: 800;
   color: #0f172a;
   line-height: 1.25;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.7px;
 }
 [data-theme="dark"] .stat-value {
   color: #f8fafc;
@@ -366,7 +376,7 @@ html, body {
 }
 .link-btn {
   color: var(--primary);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   text-decoration: none;
   font-weight: 500;
 }
@@ -459,6 +469,7 @@ html, body {
 /* Members grid */
 .members-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .member-card {
@@ -501,11 +512,13 @@ html, body {
   text-overflow: ellipsis;
 }
 .member-info p {
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
 }
 .member-stats {
   text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .member-stats .savings {
   font-weight: 700;
@@ -513,7 +526,7 @@ html, body {
   font-size: 0.95rem;
 }
 .member-stats .loan {
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: var(--warning);
 }
 
@@ -558,7 +571,7 @@ html, body {
   font-weight: 600;
 }
 .tx-details p {
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
 }
 .tx-amount {
@@ -601,7 +614,7 @@ html, body {
   gap: 2px;
   text-decoration: none;
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   font-weight: 500;
   padding: 6px 8px;
   border-radius: 8px;
@@ -678,7 +691,7 @@ html, body {
   gap: 6px;
 }
 .form-group label {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -712,7 +725,7 @@ html, body {
 }
 .mini-stat span {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
 }
 .mini-stat strong {
@@ -759,7 +772,7 @@ html, body {
   font-size: 0.95rem;
 }
 .note {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
   line-height: 1.6;
 }
@@ -936,7 +949,7 @@ html, body {
   border: none;
   background: #25D366;
   color: #fff;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-family: var(--font);
   padding: 4px 8px;
@@ -998,12 +1011,12 @@ html, body {
 }
 .lock-sub {
   margin: 0 0 18px;
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   color: var(--text-secondary, #64748b);
 }
 .lock-error {
   color: #b91c1c;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   margin: 8px 0 0;
   font-weight: 600;
 }
@@ -1021,7 +1034,7 @@ html, body {
   box-sizing: border-box;
 }
 .lock-card label {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   margin-bottom: 6px;
   display: block;
